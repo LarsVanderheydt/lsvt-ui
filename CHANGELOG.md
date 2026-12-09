@@ -49,6 +49,19 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.2.0] — 2026-12-09
+
+### Added
+
+- Meter: one flat bar of segments sized by share of the sum, with a legend
+  of swatch, label, count and share; tones read `--ui-meter-tone-1` to
+  `--ui-meter-tone-6`.
+
+### Changed
+
+- The plain theme follows `prefers-color-scheme` when no `data-mode` is
+  set; an explicit `data-mode` on `<html>` or any ancestor still wins.
+
 ## [0.1.1] — 2026-12-09
 
 ### Added
