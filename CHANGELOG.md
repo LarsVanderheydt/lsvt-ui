@@ -49,6 +49,35 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.3.0] — 2026-12-09
+
+### Added
+
+- Table: a semantic table in a labelled scroll region, with column and row
+  groups, a sticky header row and row header column, controlled sort
+  (`aria-sort`, Table never sorts itself), right-aligned numeric columns
+  with muted zeros, and a row cap with a Show all button.
+- `--ui-text-faint` theme token for disabled text and placeholders, so they
+  stay as far from live text as before the `--ui-text-3` lift.
+
+### Changed
+
+- `--ui-text-3` is lifted in plain light and Dune, so muted text meets AA
+  on the page, a Card and the raised fill.
+- Field: a hint or error with a long unbroken value wraps instead of
+  overflowing its column.
+
+### Breaking
+
+- Field's hooks are renamed: `--ui-label-fg` to `--ui-field-label-fg`,
+  `--ui-label-font` to `--ui-field-label-font`, `--ui-hint-fg` to
+  `--ui-field-hint-fg`, `--ui-hint-error-fg` to `--ui-field-error-fg`.
+
+### Removed
+
+- The old Field hook names `--ui-label-fg`, `--ui-label-font`,
+  `--ui-hint-fg` and `--ui-hint-error-fg`.
+
 ## [0.2.0] — 2026-12-09
 
 ### Added
