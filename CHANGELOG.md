@@ -1,0 +1,60 @@
+# Changelog
+
+Every published version of `@lsvt/ui` has an entry here, newest first. Pin
+one of these versions exactly. Up to 0.6.3 the package was `@crew/ui`.
+
+Every change to the package adds its bullet under `## [Unreleased]` in the
+same commit. Publishing turns that section into the new version's entry, and
+is refused while it is empty or has no summary.
+
+From 0.7.0 an entry opens with a summary: two or three sentences on what
+matters to someone using the package. After it come
+[Keep a Changelog](https://keepachangelog.com/) sections, each a list of
+bullets, from this set only: `### Added`, `### Changed`, `### Fixed`,
+`### Deprecated`, `### Breaking`, `### Removed`.
+
+## Versioning
+
+[Semver](https://semver.org/), counted from the consumer's side. The number
+is resolved for real by the package manager of every app that installs it,
+so it has to say what kind of change a consumer is taking.
+
+- Before 1.0.0: a breaking change bumps the minor (`--minor`), anything
+  additive or a fix bumps the patch (the default).
+- From 1.0.0: major (`--major`) for breaking, minor for additive, patch for
+  fixes.
+
+A published version is never reused: npm refuses a second publish of
+the same number, so a bad release is fixed by the next one.
+
+## Public API
+
+`api.snapshot.json` is the public surface: every export of `.` and
+`./tokens` with a component's own props, the `ui-` classes and the `--ui-*`
+hooks the component CSS declares or reads.
+
+## Deprecation
+
+A consumer pins an exact version and upgrades on its own schedule, so a
+name it uses never disappears without one release that warns first.
+
+- Deprecating, in a minor (`--minor`): the old export, prop, class or hook
+  keeps working and names its replacement. An export or prop gets a
+  `@deprecated` JSDoc tag; a class stays in the selector beside the new one
+  and a hook stays as the fallback (`var(--ui-new, var(--ui-old, …))`), each
+  with a `/* @deprecated use … */` comment. The entry lists it under
+  `### Deprecated`; the snapshot keeps the name.
+- Removing, in a later release than the one that deprecates it, once web
+  no longer uses it: a minor (`--minor`) before 1.0.0, a major (`--major`)
+  from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
+  and `### Removed`.
+
+## [0.1.1] — 2026-12-09
+
+### Added
+
+- First published version: the core components Alert, Badge, Button, Card,
+  Chip, Collapsible, Field, Input, KeyValue, Progress, Skeleton, Stat, Tabs
+  and Toggle.
+- The plain and dune themes and `@crew/ui/tokens`.
+- JS, `.d.ts` and CSS in `dist/`.
