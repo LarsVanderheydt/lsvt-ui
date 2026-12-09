@@ -49,6 +49,23 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.4.0] — 2026-12-09
+
+### Added
+
+- SegmentedControl: a single-choice radio group (WAI-ARIA radio pattern)
+  with roving tabindex, arrow keys that wrap, Home/End, optional counts,
+  controlled and uncontrolled value and disabled options; the count ink has
+  the `--ui-segmented-count-fg` hook.
+- Input: a read-only Input drops its edge and hover lift for a flat tint
+  (`--ui-input-readonly-bg`), so it no longer looks editable.
+
+### Fixed
+
+- Input: a caller's `aria-describedby` no longer replaces Field's hint and
+  error ids in server markup; the caller's ids come first, as Base UI orders
+  them once mounted.
+
 ## [0.3.0] — 2026-12-09
 
 ### Added
