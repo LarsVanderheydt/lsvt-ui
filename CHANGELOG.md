@@ -49,6 +49,57 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.5.0] — 2026-12-10
+
+### Added
+
+- README with install and usage, published with the full changelog
+  appended, so every version page in the registry shows its history.
+- UiProvider: a theme root that sets `data-mode` and `data-density`, hosts
+  portalled content inside the theme (`usePortalContainer`) and carries a
+  CSP nonce (`useUiNonce`).
+- `useMediaQuery`, `useReducedMotion` and `REDUCED_MOTION_QUERY`.
+- Input: an aria-hidden "!" mark (`--ui-input-invalid-mark`) shows while
+  the input is invalid, inside an always-rendered `.ui-input__frame`.
+
+### Changed
+
+- Changelog entries use Keep a Changelog sections; 0.1.1 to 0.4.0 are
+  rewritten into them.
+- Input: `style` lands on the frame, not the native input, so a width or
+  flex moves the field and its mark together; `--ui-input-*` hooks set
+  there still reach the input.
+- Button: text children truncate on one line in `.ui-btn__label`; an
+  element child such as an icon sits beside it in `.ui-btn__icon`. The
+  secondary edge uses `--ui-line-ctl`.
+- Toggle and Progress are hand-built without Base UI, with the same
+  classes, ARIA and `data-*` attributes; Toggle renders its hidden input
+  only when given a `name`.
+- Dune: the Toggle thumb keeps the plain fallback, since a cream thumb is
+  under 3:1 on the amber and gold tracks.
+
+### Fixed
+
+- Tabs: with every tab disabled the first is selected, instead of none;
+  a disabled tab is never the default.
+- Tabs: a leaving panel is hidden at once, and the tab rule no longer
+  clips the selected tab's mark when the list scrolls.
+- Toggle: the switch inherits the font, so it lines up with its label.
+- Input: a disabled invalid input shows no mark.
+- `contrastBetween` composites a part-transparent text colour over the
+  fill, as Chromium paints it.
+
+### Breaking
+
+- Button no longer accepts `render` or `nativeButton`: it is always a
+  native button.
+- Input `style` takes a plain `CSSProperties` object only; Base UI's
+  state function form is no longer accepted.
+
+### Removed
+
+- Button `render` and `nativeButton` props.
+
 ## [0.4.0] — 2026-12-09
 
 ### Added
