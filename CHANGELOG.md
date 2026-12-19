@@ -49,6 +49,26 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.6.1] — 2026-12-19
+
+### Added
+
+- Alert and Button: `style` is the documented layout hook. It lands on the
+  root, so a max-width, margin or alignment places the component without a
+  wrapper; there is still no `className`. Rules files gain
+  `alert/style-places-the-box` and `button/style-places-the-button`.
+
+### Changed
+
+- Dune theme: `--ui-ok-soft` and `--ui-warn-soft` mix in srgb at 22% (was
+  oklch at 18%), so the ok alert reads warm cream and the warn alert
+  gold-brown instead of grey and mauve.
+- 0.6.0 already shipped this, its entry missed it: the plain theme's
+  compact density (the default) sets `--ui-radius: 0` (was `8px`), so
+  Alert, Card, Skeleton and Stat have square corners unless the app sets
+  their radius hook (`--ui-alert-radius`, `--ui-card-radius`,
+  `--ui-skeleton-radius`, `--ui-stat-radius`).
+
 ## [0.6.0] — 2026-12-19
 
 ### Added
