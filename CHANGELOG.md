@@ -49,6 +49,47 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.6.0] — 2026-12-19
+
+### Added
+
+- `AGENTS.md` and per-component `rules/*.md` ship in the package, so
+  agents in consumer apps can read each component's Contract lines.
+- `ds-index.json`: one entry per component with its props, defaults,
+  `@deprecated` tags, the base tokens it reads and up to 3 story snippets.
+- `@crew/ui/testing`: harnesses for every component (Alert, Badge, Button,
+  Card, Chip, Collapsible, Field, Input, KeyValue, Meter, Progress,
+  SegmentedControl, Skeleton, Stat, Table, Tabs, Toggle).
+- Input: a decorative `leading` slot.
+- Field: `FieldControl` and `FieldControlContext`.
+- Dune theme skin for Chip.
+
+### Changed
+
+- Button, Input, Field and Tabs are hand-built on native elements;
+  `@base-ui/react` is no longer a dependency.
+- SegmentedControl: right-to-left arrow keys, a dev warning on duplicate
+  values, fixed widths.
+- Tabs falls back to a remaining tab when the selected one is removed and
+  keeps a tab stop when items shrink.
+- Meter keeps its proportions with many parts, tiny shares and bad counts,
+  and prints >99.9% for a share just short of the whole.
+- Toggle returns to `defaultChecked` on form reset and keeps a click made
+  right after a reset.
+- The plain theme's compact density uses the Dune spacing scale.
+- `storybook` is an optional peer dependency.
+
+### Breaking
+
+- Button and Input props no longer extend Base UI's props: `render` and
+  `nativeButton` are gone; the props are the native element's.
+- `FieldDescribedByContext` is removed; use `FieldControlContext`.
+
+### Removed
+
+- `FieldDescribedByContext`.
+- The `@base-ui/react` dependency.
+
 ## [0.5.0] — 2026-12-10
 
 ### Added
