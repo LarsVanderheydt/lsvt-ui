@@ -49,6 +49,45 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.6.2] — 2026-12-22
+
+### Fixed
+
+- `plain.css`: a comment marks `--ui-label-size`, `--ui-label-case` and
+  `--ui-label-track` as shared base tokens, not Field hooks: Field, KeyValue,
+  Stat and Table labels read all three, Badge size and track.
+- `SegmentedControl`: under a classic scrollbar the options keep their height and
+  the root grows by the scrollbar, instead of the options shrinking and a
+  vertical scrollbar appearing.
+- `Chip`: the label no longer cuts off the bottom of g, p and y. The chip's
+  height is unchanged.
+
+### Added
+
+- `Collapsible`: two hooks, `--ui-collapsible-pad-block` (summary block
+  padding and chevron offset, default `4px`) and `--ui-collapsible-label-grow`
+  (label flex-grow, default `0`), so a host can lay a full-width grid in the
+  summary without selecting `.ui-collapsible*`.
+- `KeyValue`: `layout="inline"` sets the pairs side by side in a wrapping
+  row, label above value and left-aligned, with no divider, for 2–5 short
+  facts about one record; `--ui-key-value-inline-gap` sets its gaps
+  (default `12px 40px`).
+- The contract lint plugins ship in the package: `@crew/ui/lint/eslint` and
+  `@crew/ui/lint/stylelint`, each with the plugins as default export and
+  `lintLevels` for the rule levels the rules files set. They need
+  `stylelint`, now an optional peer dependency.
+
+### Changed
+
+- Dev tooling: Storybook 11.0.7, Vite 8.4.4, Vitest 5.1.2, `@vitejs/plugin-react`
+  6.3.1, `@types/react` 19.3.4. No change to the published code.
+
+- The published `dist` is emitted by TypeScript 7.1.2: the `typescript`
+  devDependency is a plain 7.1.2 pin instead of the `@typescript/typescript6`
+  alias, and `@typescript/native` is gone. The Storybook docs helpers
+  `hostTagsOf` and `snippetMarkup` parse and transpile snippets through
+  `typescript/sync` and `typescript/ast`.
+
 ## [0.6.1] — 2026-12-19
 
 ### Added
