@@ -49,6 +49,44 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.6.3] — 2026-12-23
+
+### Added
+
+- `crew-ui init` and `crew-ui mcp`: the package ships its own docs MCP server.
+  `pnpm exec crew-ui init` adds it to `.mcp.json` and points each app's
+  `CLAUDE.md` at the agent rules. It runs on plain Node over stdio, and in a
+  monorepo one server answers each app from the version that app installs.
+- Optional peer dependencies `eslint` and `typescript-eslint`, beside
+  `stylelint`: the server's `ds_check` needs all three to lint.
+- Docs for that server: a "Docs MCP server" page in the Storybook and a section
+  in the README.
+- `Progress`: `layout="inline"` puts the label and the track on one line, with
+  no visible percent, for a list row whose label already says the amount. A
+  long label wraps and leaves the track at least 48px.
+- `Collapsible`: contract rule `collapsible/one-left-edge` (error, ESLint). Folds
+  in one list share one left edge; the lint reports an element in a `.map`
+  callback whose start padding or margin, inline or from an added class, is
+  there for some items only.
+- `Link`: a native anchor in the theme's accent ink. `variant="inline"` (the
+  default) is underlined at rest, `variant="standalone"` on hover only, and
+  `external` opens a new tab with a ↗ and "(opens in a new tab)" in the
+  accessible name. Hooks: `--ui-link-fg` and `--ui-link-fg-hover`.
+- `linkHarness` in `@crew/ui/testing`.
+
+### Changed
+
+- Lint: `alert/no-commit-inside`, `card/one-action` and
+  `collapsible/plain-summary` count a `Link` as they count an `a`.
+
+### Fixed
+
+- The docs index (`dist/ds-index.json`) names the version it ships in. In 0.6.0
+  to 0.6.2 it named the version before, so docs tools warned about a mismatch.
+- `Tabs`: a row too long for its box fades at each edge that hides tabs, and a
+  focused or selected tab scrolls clear of the fade. The second press of a
+  double-click or double-tap does nothing, so it cannot select the neighbour.
+
 ## [0.6.2] — 2026-12-22
 
 ### Fixed
