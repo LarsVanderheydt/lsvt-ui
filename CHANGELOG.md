@@ -49,6 +49,76 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.7.0] — 2026-12-23
+
+The package has a new name, `@lsvt/ui`, and is on public npm under the MIT
+licence. If you used `@crew/ui`, replace the name in your imports and config;
+the components, CSS classes and theme tokens keep their names. New in this
+version is a compact `Meter` for table cells.
+
+### Breaking
+
+- The package is now `@lsvt/ui`, on public npmjs. `@crew/ui` stops at 0.6.3. To
+  move: replace `@crew/ui` with `@lsvt/ui` in `package.json`, imports, CSS
+  imports and lint configs, drop the `@crew:registry` line from `.npmrc`, install,
+  delete the `@crew/ui` line from `CLAUDE.md` and run `pnpm exec crew-ui init`
+  again. The `crew-ui` command, the `ui-` classes and the `--ui-*` hooks keep
+  their names. The lint plugins check imports from `@lsvt/ui` only.
+
+### Added
+
+- MIT license, in `LICENSE`. The licence texts of the packages inside the
+  bundled `crew-ui` command are in `dist/THIRD-PARTY-NOTICES.txt`.
+- `CREW_UI_TELEMETRY` set to `0`, `false` or `off` turns the telemetry off: no folder and no file is
+  written.
+- `crew-ui mcp` and `crew-ui init` also read an installed `@crew/ui`, so one
+  server answers a workspace that is halfway through the move.
+- `@lsvt/ui/setup/rules-hook`: a Claude Code `PostToolUse` hook on plain Node.
+  When an agent reads or edits a file that imports from `@lsvt/ui`, it hands over
+  the Contract lines of those components from the installed version, once per
+  session. Nothing turns it on by itself.
+- `@lsvt/ui/setup/telemetry`: the JSONL writer the hook and the lint plugins
+  share, for rule exposures, lint hits and agent errors.
+- `CREW_UI_TELEMETRY_DIR`: the folder telemetry goes to. A relative value starts
+  at the project root.
+- `Meter`: `layout="compact"` is a 56px bar with no legend for a table cell,
+  hidden from assistive tech because the cell prints the count and the share.
+  `total` sets the whole the segments are part of; what they leave is drawn as
+  track. Hooks: `--ui-meter-width` and `--ui-meter-track`.
+- `Meter`: contract rule `meter/compact-cell-text` (error, review), and
+  `meter/legend-kept` covers the stacked layout only.
+- `meterHarness`: `rest()`, the track a compact meter's `total` leaves.
+- `Stat`: `value` also takes a node that draws the figure, such as a count-up
+  or a toned number, and `children` holds one small inline chart under the
+  hint. A string `value` renders as before.
+- `Stat`: contract rule `stat/children-chart` (warning, review), and
+  `stat/value-preformatted` allows a node.
+
+### Changed
+
+- The lint plugins log their hits to `.crew-ui/telemetry/` in the project, not to
+  `~/.claude/crew-capture`, and no longer read `CREW_CAPTURE_DIR`. The folder
+  ignores itself in git. In a lint-hit line the rule is `ruleId`, not `rule`.
+- The examples in the rules files, the docs index and the prop docs use
+  invented names, versions and figures, most of them from a plant shop.
+- The examples in the stories, the rules files and the testing page have new
+  labels, all set in a plant shop. Props, classes, hooks and rules are the same.
+- The rules files say where the lint rules are: `@lsvt/ui/lint/eslint` and
+  `@lsvt/ui/lint/stylelint`.
+- `dist/` no longer holds `core/Table/tableStoryData`, which only stories used.
+
+### Fixed
+
+- `Tabs`: the row scrolls to the selected tab when `value` changes from
+  outside, when a removed tab hands the selection on, and when items are added,
+  removed, reordered or replaced. While a tab in the row has visible keyboard
+  focus, that tab is kept in view instead. A render that changes only labels or
+  panels leaves the row where the reader scrolled it.
+- `Collapsible`: a meta longer than its row wraps under the label instead of
+  overflowing a narrow card.
+- `Stat`: a tile with no `value` stays level with its neighbours when
+  `--ui-fs-stat` is taller than the control height.
+
 ## [0.6.3] — 2026-12-23
 
 ### Added
