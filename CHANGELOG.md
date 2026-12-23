@@ -49,6 +49,37 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.8.0] — 2026-12-23
+
+Make a theme for your own app: `crew-ui theme` asks for a colour, a font and
+corners, and writes one CSS file with every token the components need. It checks
+that text and controls stay readable, and `crew-ui theme --check` tells you after
+an upgrade what your theme misses. `plain` and `dune` are unchanged.
+
+### Added
+
+- `crew-ui theme`: makes a theme for your app. It asks for a name, a main colour
+  (a preset or your own hex), a background tint, corners, a font and a file, or
+  takes them as flags, and writes one CSS file that needs no other theme. It
+  checks the contrast of text, control edges, focus rings and chart colours, and
+  makes a light accent a little darker when button text on it would be too low.
+  Placeholders, disabled text, divider lines and most settings of one component
+  are not checked. It never replaces a file without `--force`.
+- `crew-ui theme --check <file>`: names the tokens a theme of your own misses, so
+  you notice when a new version needs one, and names each checked colour pair
+  that is too low. It only reports.
+- A `ui-theme` skill, in `skills/`, with which a coding agent takes a person
+  through `crew-ui theme`. `crew-ui init` adds a pointer to it in
+  `.claude/skills/`. Delete the marker line in that file to keep your own version.
+- A public repository, linked from the npm page, with a release page per version
+  and a place to report bugs.
+
+### Changed
+
+- The npm page shows what is new in the newest version and links to all releases,
+  instead of the whole changelog. `CHANGELOG.md` in the package still has every
+  version.
+
 ## [0.7.0] — 2026-12-23
 
 The package has a new name, `@lsvt/ui`, and is on public npm under the MIT
