@@ -49,6 +49,22 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.9.1] — 2026-12-26
+
+`@lsvt/ui/setup/lint-hook` shows an agent its own design-system lint errors right
+after it edits a file, so it can fix them in the same turn. You switch it on by
+hand. Telemetry stays on your machine: nothing is uploaded.
+
+### Added
+
+- `@lsvt/ui/setup/lint-hook`: a Claude Code `PostToolUse` hook on plain Node. It
+  lints a file the agent just edited with only the contract rules, and gives the
+  violations back as an error to fix. It needs `eslint` and `typescript-eslint`,
+  both optional peers; without one it blocks nothing and logs a `not-run` line in
+  `.crew-ui/telemetry/`. So does a file whose app installs 0.8.0 or older without
+  `stylelint`. Add its settings entry by hand; the docs page "Docs MCP server"
+  has it.
+
 ## [0.9.0] — 2026-12-26
 
 New components: `Breadcrumbs`, `Checkbox`, `Menu` and `ShowMoreList`.
@@ -171,7 +187,8 @@ panel can need an update. Telemetry stays on your machine: nothing is uploaded.
   disabled one has a hint that says why it is off.
 - The rules of `Table` say that a click focuses the first revealed row header
   too; they said only a script could.
-- The package's own telemetry tests pass in any order.
+- The package's own telemetry tests pass in any order, and the slowest one no
+  longer times out on a busy machine.
 - `crew-ui init` keeps a `--root` that stands before `mcp` in your `.mcp.json`
   entry, and keeps the line ending most lines of a file have. A `CLAUDE.md` that
   is a folder, a link to itself, or a link into a folder that is not there, stops
