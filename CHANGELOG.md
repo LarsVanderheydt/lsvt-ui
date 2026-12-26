@@ -49,6 +49,151 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.9.0] — 2026-12-26
+
+New components: `Breadcrumbs`, `Checkbox`, `Menu` and `ShowMoreList`.
+`crew-ui init rules-hook` gives Claude Code the rules of the components a file
+imports. The stylelint rules now read nested blocks and `@scope`, so CSS that
+passed before can get an error, and a test that counts Tab presses past a `Tabs`
+panel can need an update. Telemetry stays on your machine: nothing is uploaded.
+
+### Added
+
+- `Breadcrumbs`: the trail from the top page to the open one, above the page's
+  heading. It takes `items` (`label` and an optional `href`) and draws each
+  earlier step as a `Link`. The last step is the open page: text with
+  `aria-current="page"`. Hooks: `--ui-breadcrumbs-fg`,
+  `--ui-breadcrumbs-separator` and `--ui-breadcrumbs-gap`. Its test queries are
+  `breadcrumbsHarness` in `@lsvt/ui/testing`.
+- `Checkbox`: a yes-or-no value that a form saves on Save, where `Toggle` is for
+  a setting that applies at once. It takes the same props as `Toggle` and is a
+  native checkbox, so a form sends and resets it as any other. Its hooks start
+  with `--ui-checkbox-`, and `checkbox/has-label` and `checkbox/controlled-pair`
+  check it in ESLint. Its test queries are `checkboxHarness` in
+  `@lsvt/ui/testing`.
+- Docs MCP server: `ds_check` lints a stylesheet when the call sets `language` to
+  `css`, with the rules of `@lsvt/ui/lint/stylelint`. It needs only `stylelint`
+  in the app; without it the answer lists the rules as not checked. It refuses
+  code that is not CSS, and says so when a stylesheet uses nothing of `@lsvt/ui`.
+  `unknownHooks` lists each `--ui-*` property the stylesheet sets that the
+  installed version does not have, with its line.
+- `Table`: `rowHeaderWrap` wraps long row headers, such as keys and paths with
+  no spaces, so on a narrow screen they no longer push the other columns out of
+  view. The column gets no narrower than `--ui-table-rowheader-min` (`16ch` by
+  default). A numeric row header stays on one line. Without the prop nothing
+  changes.
+- `ShowMoreList`: a list that shows its first `cap` items, with a ghost `Button`
+  under it that shows the rest and hides them again. The button says how many
+  are hidden ("Show 33 more"); opening moves focus to the first new item. Hooks:
+  `--ui-show-more-list-columns` and `--ui-show-more-list-column-gap`. Its test
+  queries are `showMoreListHarness` in `@lsvt/ui/testing`.
+- `Menu`: a ⋯ button that opens a list of further actions. It takes `items`
+  (`id`, `label`, an optional `note`, and a `disabledReason` for an action that
+  is off) and calls `onPick` with the picked `id`. Enter, Space and Down open it
+  on the first item, and Escape returns focus to the button. The panel is a
+  native popover, so nothing covers or clips it. Hooks: `--ui-menu-min-width`,
+  `--ui-menu-radius` and `--ui-menu-shadow`. Its test queries are `menuHarness`
+  in `@lsvt/ui/testing`.
+- `crew-ui init rules-hook`: adds `setup/rules-hook` to the project's
+  `.claude/settings.json`, so Claude Code gets the rules of the components a
+  file imports. It shows the change and asks first (`--yes` skips the question),
+  keeps a backup of the file, and `--remove` takes the hook out again. Plain
+  `crew-ui init` writes what it did before.
+- `setup/telemetry-totals`: reads the local telemetry folder and returns totals
+  per day, rule and package version, without paths, sessions or fingerprints.
+  Lint-hit lines now carry a `version`. Nothing is uploaded.
+- `crew-ui telemetry on`, `off` and `status`: store whether this project shares
+  its daily totals, and show what decides that and every field it covers. Off
+  until you turn it on, and always off in CI and with `DO_NOT_TRACK=1`. The
+  choice sits beside the local log and stays out of git, so it is yours and not
+  your team's. This version uploads nothing.
+
+### Changed
+
+- `Alert`: a `Link` in the message has the colour of the message, in each tone,
+  instead of the accent colour. It keeps its underline and its hover colour. Set
+  `--ui-alert-link-fg` for another colour; a `--ui-link-fg` you already set still
+  wins.
+- `field/one-input` also reports a `Checkbox` inside a `Field`.
+- `alert/inline-link`, a new ESLint rule, reports a `standalone` `Link` inside an
+  `Alert`: it has the colour of the message, so only an underline marks it. It
+  reads the `title` too, and a `variant` written as a ternary or a plain template
+  string.
+- The theme check measures `--ui-link-fg` and `--ui-link-fg-hover` on the
+  `--ui-alert-*-bg` fills a theme sets, not only on the default ones.
+- Tabs: Tab from the row goes straight to the first control when the panel's
+  content starts with one, so the page no longer scrolls to the panel first. A
+  panel that starts with text, a picture or a disabled control stays a Tab stop.
+  The panel checks again when its content loads late. In Safari, plain Tab skips
+  native buttons, links, checkboxes, radios and file inputs that have no
+  `tabindex`, so it passes a panel that starts with one and holds no other
+  control Tab reaches; Option+Tab reaches it. A test that expects `tabindex="0"`
+  on every panel, or counts Tab presses past one, needs an update.
+
+- `setup/telemetry`: an agent-error record can carry `suppressed`, for a violation
+  under a disable comment. `setup/telemetry-totals` then counts it as suppressed
+  where it counted it as fixed.
+- `setup/telemetry`: the types know a third kind of agent-error line, `not-run`, for
+  a pass whose lint could not load or run. `setup/telemetry-totals` leaves it out.
+
+### Fixed
+
+- `setup/rules-hook`: a payload that starts with a byte order mark is read. It gave
+  no rules before.
+- `@lsvt/ui/lint/eslint` loads in an app that has no `stylelint`, so `ds_check`
+  lints TSX there too. Without it `collapsible/one-left-edge` cannot read CSS and
+  passes a file that imports a `.css` file. `@lsvt/ui/lint/stylelint` still needs
+  `stylelint`.
+- `Toggle`: the track and thumb show in forced colours, such as a Windows contrast
+  theme. They vanished there, and only the label was left.
+- `Meter`: the stacked bar fills its width when the parts add up to less than 1,
+  such as a spend of $0.25 and $0.15. It stopped partway before.
+- The examples of `Toggle` and `Card` match what they show: no shelf has more
+  returns than sales, and the question of the long `Card` asks for the file that
+  answers it.
+- Docs: a hooks table lists a hook once for each fallback or property it sets, and
+  no longer repeats a row.
+- Docs: a hooks table shows the whole fallback of a hook, such as
+  `calc(var(--ui-ctl-h) * 0.45)`, and names the CSS property a hook sets where it
+  named a private `--_` one. The Alert page shows `color of Link` for
+  `--ui-alert-link-fg`.
+- Docs: a hooks table names every CSS property a hook sets, not only the first,
+  on the Card, Checkbox and Table pages.
+- Docs: the Skeleton page shows what a label says after "Loading", in the rules
+  and in the props table; the words were missing.
+- The rules of `Field` and `Input` agree on a filter above a list or table: it
+  sits in a `Field`, or stands alone with an `aria-label` when it is the only
+  control there and has a search glyph. `field/label-noun` allows a label such
+  as "Search notes".
+- The examples of `Input` follow its own rules: the seed packet and the door code
+  sit in a `Field`, and the search example has an example value as placeholder.
+- The disabled and long-value examples of `Input` sit in a `Field` too, and the
+  disabled one has a hint that says why it is off.
+- The rules of `Table` say that a click focuses the first revealed row header
+  too; they said only a script could.
+- The package's own telemetry tests pass in any order.
+- `crew-ui init` keeps a `--root` that stands before `mcp` in your `.mcp.json`
+  entry, and keeps the line ending most lines of a file have. A `CLAUDE.md` that
+  is a folder, a link to itself, or a link into a folder that is not there, stops
+  it before any file is written, with what to do.
+- `crew-ui init` says so when a code fence or HTML comment that is never closed
+  takes in the line it adds to `CLAUDE.md`, and no longer counts a line inside a
+  closed comment. Apps whose `CLAUDE.md` links to one file all get their line in
+  one run.
+- Docs MCP server: the error for an unknown `app` names the folders it skipped
+  as build output.
+- The `flat-fill` stylelint rules report a border, outline or shadow in a nested
+  block too, such as `.ui-badge { &:hover { border: … } }` or one in a nested
+  `@media`. CSS that passed before can get an error.
+- The stylelint rules read `@scope` too: `@scope (.ui-badge)` is reported as a
+  `.ui-*` selector, and a border, outline or shadow inside it as an edge on the
+  badge. A block named only in the limit, `to (.ui-badge)`, is a selector but not
+  an edge. CSS that passed before can get an error.
+- The stylelint rules find the limit of an `@scope` past a comment or a quoted
+  bracket, and the selector rules read the `scope(…)` of an `@import`. CSS that
+  passed before can get an error. The `flat-fill` rules no longer report a class
+  named only in a comment or a string, such as `[title=".ui-badge"]`.
+
 ## [0.8.0] — 2026-12-23
 
 Make a theme for your own app: `crew-ui theme` asks for a colour, a font and
@@ -79,6 +224,11 @@ an upgrade what your theme misses. `plain` and `dune` are unchanged.
 - The npm page shows what is new in the newest version and links to all releases,
   instead of the whole changelog. `CHANGELOG.md` in the package still has every
   version.
+
+### Fixed
+
+- The package's own test runs remove the temp folders they make, also when a
+  run is killed. Nothing changes for an app that installs the package.
 
 ## [0.7.0] — 2026-12-23
 

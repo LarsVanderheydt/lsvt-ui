@@ -29,8 +29,13 @@ pnpm exec crew-ui init
 
 This adds the server to `.mcp.json`, the package's agent rules to `CLAUDE.md`
 and a skill for making a theme to `.claude/skills/`. It works in a monorepo too, with one server for all apps. The
-server's `ds_check` tool lints only when the app also has `eslint`,
-`typescript-eslint` and `stylelint`, which are optional peer dependencies.
+server's `ds_check` tool lints TSX only when the app also has `eslint` and
+`typescript-eslint`, and a stylesheet, when the call sets `language` to `css`,
+only when it has `stylelint`. All three are optional peer dependencies.
+
+For Claude Code, `pnpm exec crew-ui init rules-hook` also adds a hook that gives
+the agent the rules of the components a file imports. It shows the change to
+`.claude/settings.json` and asks first; `--remove` takes it out again.
 
 ## Use
 
