@@ -49,6 +49,25 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.9.2] — 2026-12-27
+
+Three functions print numbers the same way everywhere: `formatNumber` for counts,
+`formatMoney` for amounts and `formatPercent` for ratios. `crew-ui telemetry send`
+is there to upload the daily totals once you have said yes, but this version has no
+server address, so nothing leaves your machine.
+
+### Added
+
+- `formatNumber`, `formatMoney` and `formatPercent`: plain functions that print a
+  count, an amount and a ratio in US English, such as `12,400`, `$1,234.50` and
+  `12%`. `formatPercent` takes `0.12` for 12%. `formatMoney` takes a `currency`
+  and `digits`. Null and undefined print `—`, and nothing prints as minus zero.
+- `crew-ui telemetry send`: when you run it, uploads the totals of each finished
+  day after the day of your yes, each day once, with a random project id. Without
+  a yes, in CI or with `DO_NOT_TRACK=1` it sends nothing. This version has no server address yet,
+  so the totals wait on your machine. The project id is a new field: a yes given
+  before it was listed has to be given again.
+
 ## [0.9.1] — 2026-12-26
 
 `@lsvt/ui/setup/lint-hook` shows an agent its own design-system lint errors right
