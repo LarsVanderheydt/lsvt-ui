@@ -1,0 +1,172 @@
+# Publishes a package that was built, packed and checked elsewhere. Nothing is
+# built here, and nobody is asked: the environment `npm` only limits this to
+# the branch main, and is what npm's trusted publisher names.
+#
+# Runs, logs and summaries are public, so no step prints the notes or the file
+# list of a version that is not published yet, and nothing is kept as artifact.
+name: Publish
+
+# The hash is how the sender finds its run. `env` cannot be used here.
+run-name: '@lsvt/ui ${{ inputs.version }} ${{ inputs.sums_sha256 }}'
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version, x.y.z; its files are in the draft release candidate-x.y.z
+        required: true
+        type: string
+      sums_sha256:
+        description: The sha256 of that draft's SHA256SUMS
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PACKAGE: '@lsvt/ui'
+  REGISTRY: https://registry.npmjs.org/
+  # It would link the package to a commit here that does not hold its source.
+  NPM_CONFIG_PROVENANCE: 'false'
+
+jobs:
+  # First and without `id-token`, so a bad candidate never reaches the job that may publish.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # Reads only, but GitHub shows a draft release to nobody without write access.
+      contents: write
+    steps:
+      - &fetch
+        name: Fetch the candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          SUMS_SHA256: ${{ inputs.sums_sha256 }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo '::error::version is not x.y.z'; exit 1; }
+          [[ "$SUMS_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo '::error::sums_sha256 is not a sha256'; exit 1; }
+          gh release download "candidate-$VERSION" --repo "$GITHUB_REPOSITORY" --dir candidate
+
+      # The hash was fixed when this run started, so a file changed in the draft later fails here.
+      - &verify
+        name: Verify the candidate
+        working-directory: candidate
+        env:
+          VERSION: ${{ inputs.version }}
+          SUMS_SHA256: ${{ inputs.sums_sha256 }}
+        run: |
+          echo "$SUMS_SHA256  SHA256SUMS" | shasum -a 256 -c -
+          [ "$(awk '{ print $2 }' SHA256SUMS | sort | xargs)" = 'package.tgz release.bundle release.md' ] || { echo '::error::SHA256SUMS does not list exactly the three files'; exit 1; }
+          shasum -a 256 -c SHA256SUMS
+          tar -xzOf package.tgz package/package.json |
+              jq -e --arg name "$PACKAGE" --arg version "$VERSION" '.name == $name and .version == $version' > /dev/null ||
+              { echo '::error::the package has another name or version'; exit 1; }
+
+      # Links the list and not the draft: this summary is public.
+      - name: Show what will be published
+        working-directory: candidate
+        env:
+          VERSION: ${{ inputs.version }}
+          SUMS_SHA256: ${{ inputs.sums_sha256 }}
+        run: |
+          {
+              echo "## $PACKAGE $VERSION"
+              echo
+              echo "Its notes, file count and size are in the draft \`candidate-$VERSION\` in [the releases]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases)."
+              echo
+              echo '```'
+              echo "$SUMS_SHA256  SHA256SUMS"
+              cat SHA256SUMS
+              echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - *fetch
+      - *verify
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+
+      - name: Check that npm can publish without a token
+        run: |
+          have=$(npm --version)
+          printf '%s\n' 11.5.1 "$have" | sort -V -C || { echo "::error::npm $have is older than 11.5.1"; exit 1; }
+
+      # The sender reads this step by its name, to tell a rejected run from one npm may have.
+      - name: Publish to npm
+        working-directory: candidate
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          status=$(curl -sS -o ../npm.json -w '%{http_code}' "$REGISTRY${PACKAGE/\//%2f}/$VERSION")
+          case "$status" in
+              404)
+                  npm publish ./package.tgz --access public --ignore-scripts --loglevel error --registry "$REGISTRY"
+                  ;;
+              200)
+                  theirs=$(jq -r '.dist.integrity' ../npm.json)
+                  ours="sha512-$(openssl dgst -sha512 -binary package.tgz | openssl base64 -A)"
+                  [ "$theirs" = "$ours" ] || { echo "::error::npm has another $VERSION"; exit 1; }
+                  echo "npm already has this $VERSION"
+                  ;;
+              *)
+                  echo "::error::npm answered $status"
+                  exit 1
+                  ;;
+          esac
+
+      - name: Wait until npm serves it
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          for _ in {1..61}; do
+              status=$(curl -sS -o /dev/null -w '%{http_code}' "$REGISTRY${PACKAGE/\//%2f}/$VERSION") || status=none
+              [ "$status" = 200 ] && exit 0
+              sleep 10
+          done
+          echo "::error::npm does not serve $VERSION yet"
+          exit 1
+
+      - name: Push the release commit and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          git clone -q --branch main "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" repo
+          git -C repo fetch -q "$PWD/candidate/release.bundle" refs/heads/main:refs/remotes/bundle/main "refs/tags/v$VERSION:refs/tags/v$VERSION"
+          # The helper reads the token from the environment, so no argument ever holds it.
+          # shellcheck disable=SC2016
+          git -C repo \
+              -c credential.helper= \
+              -c 'credential.helper=!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' \
+              push -q --atomic origin refs/remotes/bundle/main:refs/heads/main "refs/tags/v$VERSION"
+
+      - name: Make the release page and remove the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          # A rerun after the page was made has only the draft left to remove.
+          gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
+              gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --latest --title "$VERSION" --notes-file candidate/release.md
+          gh release delete "candidate-$VERSION" --repo "$GITHUB_REPOSITORY" --yes
