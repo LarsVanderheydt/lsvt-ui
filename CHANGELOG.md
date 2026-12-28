@@ -49,6 +49,19 @@ name it uses never disappears without one release that warns first.
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
 
+## [0.9.3] — 2026-12-28
+
+`formatDuration` prints a length of time the same way everywhere, such as
+`2m 19s` or `4d 3h`. It takes milliseconds and shows the two largest units, and
+can leave the seconds out. Nothing else in the package changes.
+
+### Added
+
+- `formatDuration`: a plain function that prints a length in milliseconds as its
+  two largest units, rounded down, such as `31s`, `2m 19s`, `1h 5m` and `4d 3h`.
+  `{ smallest: 'minute' }` leaves the seconds out and prints `<1m` under a minute.
+  Null, undefined and a number that is not finite print `—`.
+
 ## [0.9.2] — 2026-12-27
 
 Three functions print numbers the same way everywhere: `formatNumber` for counts,
