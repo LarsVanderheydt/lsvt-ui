@@ -5,7 +5,8 @@ one of these versions exactly. Up to 0.6.3 the package was `@crew/ui`.
 
 Every change to the package adds its bullet under `## [Unreleased]` in the
 same commit. Publishing turns that section into the new version's entry, and
-is refused while it is empty or has no summary.
+is refused while it is empty, has no summary, or needs a larger bump than the
+one asked for.
 
 From 0.7.0 an entry opens with a summary: two or three sentences on what
 matters to someone using the package. After it come
@@ -19,10 +20,13 @@ bullets, from this set only: `### Added`, `### Changed`, `### Fixed`,
 is resolved for real by the package manager of every app that installs it,
 so it has to say what kind of change a consumer is taking.
 
-- Before 1.0.0: a breaking change bumps the minor (`--minor`), anything
-  additive or a fix bumps the patch (the default).
-- From 1.0.0: major (`--major`) for breaking, minor for additive, patch for
-  fixes.
+- Before 1.0.0: a breaking change, a removal or a deprecation bumps the minor
+  (`--minor`), anything additive or a fix bumps the patch (the default).
+- From 1.0.0: major (`--major`) for breaking and removals, minor for additive
+  and deprecations, patch for fixes.
+
+A release is refused when its bump is smaller than its `### Breaking`,
+`### Removed` or `### Deprecated` section needs. A larger one is fine.
 
 A published version is never reused: npm refuses a second publish of
 the same number, so a bad release is fixed by the next one.
@@ -48,6 +52,202 @@ name it uses never disappears without one release that warns first.
   no longer uses it: a minor (`--minor`) before 1.0.0, a major (`--major`)
   from 1.0.0, as Versioning says. The entry lists it under `### Breaking`
   and `### Removed`.
+
+## [0.10.0] — 2027-01-01
+
+A `Link` or `Breadcrumbs` step to an `http(s)://` address now opens in a new tab;
+pass `external={false}` for your own app. `crew-ui init` can add the lint hook and
+the ESLint and stylelint rules, and `VisuallyHidden` and `useCopyToClipboard` are new.
+With a yes from `crew-ui telemetry on`, daily totals now upload by themselves; a yes
+from before this version no longer counts.
+
+### Breaking
+
+- `Link`, and the steps of `Breadcrumbs`: an `http://`, `https://` or `//`
+  address opens in a new tab without `external`, with the ↗ and
+  "(opens in a new tab)" in the accessible name. Pass `external={false}` for an
+  absolute address of your own app, which `Link` cannot recognise. Where you
+  pass a computed boolean, `false` keeps another site in the same tab. A test
+  that finds such a link by its exact name needs the new name.
+
+### Added
+
+- `@lsvt/ui/lint/eslint`: the rule `ui/no-hand-formatted-numbers` reports a number
+  formatted by hand: `%` or a currency sign glued to a value in a template or in JSX
+  text, `toLocaleString` on a number, `Intl.NumberFormat`, and `formatPercent(x * 100)`,
+  since `formatPercent` takes a ratio. Percents with decimals, dates, SQL and CSS values
+  pass. `recommended` sets it to a warning, because it guesses without type information.
+- The lint hook and `ds_check` run `ui/no-hand-formatted-numbers` too, and as an error:
+  the hook sends each hit back to the agent. It is the one rule that also reads code
+  without an `@lsvt/ui` import. The hook does that for a `.tsx` file whose nearest
+  `package.json` lists the package, and never for a `.ts` file, so your own formatters
+  stay out of it. The hook does not read your ESLint config: a rule you turn off there
+  still runs, and a disable comment in the file does count.
+- `Breadcrumbs`: `external` on an item, as on `Link`, to keep a step on an
+  absolute address in the same tab or to open a path in a new one.
+- `crew-ui init lint-hook`: adds `setup/lint-hook` to the project's
+  `.claude/settings.json`, so Claude Code gets the contract violations in a file
+  right after an edit. It shows the change and asks first (`--yes` skips the
+  question), names `eslint` or `typescript-eslint` when it is missing, keeps a
+  backup of the file, and `--remove` takes the hook out again. An entry you added
+  by hand from the docs page is recognised. Plain `crew-ui init` writes what it
+  did before.
+- `crew-ui init lint-hook`: the `pnpm add` line it prints for a missing peer has
+  `-w` when the app is the root of a pnpm workspace, where pnpm can refuse the
+  command without it.
+- `crew-ui init eslint`: adds the contract rules to the ESLint config of each app
+  that uses the package. It shows the change and asks first (`--yes` skips the
+  question), keeps a backup of the file, and `--remove` takes the lines out again.
+  When a config is too custom to change safely, it prints the two lines to add and
+  leaves the file alone.
+- `crew-ui init stylelint`: adds the contract rules to the stylelint config of each
+  app that uses the package, as one entry of `extends`. It shows the change and asks
+  first (`--yes` skips the question), keeps a backup of the file, and `--remove` takes
+  the entry out again. It prints the line to add when a config is YAML or too custom
+  to change safely, and names `stylelint` when that is missing. It prints that line
+  too when a config names the plugin `@lsvt/ui/lint/stylelint`, which turns no rule on
+  by itself, but sets none of its rules. A config held in a variable with the entry
+  only in `overrides` gets the line as well.
+- Docs: the page "Docs MCP server" says that `ui/no-ui-selectors` does not report
+  SCSS `@extend .ui-card` or `.ui { &-badge {} }`.
+- `@lsvt/ui/lint/stylelint-config`: a config for `extends` with every stylelint rule
+  of the package at the level its rules page gives it. Rules of your own config win.
+- `@lsvt/ui/lint/eslint`: the named export `recommended`, a flat config with every
+  ESLint rule of the package at the level its rules page gives it. It brings no
+  TypeScript parser.
+- `@lsvt/ui/lint/eslint`, `@lsvt/ui/lint/stylelint` and
+  `@lsvt/ui/lint/stylelint-config` ship type declarations, so `tsc` accepts the
+  import in a config written in TypeScript.
+- `useCopyToClipboard`: copies text and returns `status` (`idle`, `copied` or
+  `failed`), which resets after 1.5 seconds. It also copies where the browser's
+  clipboard is missing or refused, such as on plain http, also inside a modal
+  `<dialog>`. Text the user had selected stays selected, in the direction they
+  dragged it.
+- `VisuallyHidden`: text for screen readers only. `as` renders it as a `caption`,
+  a heading, `p`, `div` or `span`, and `role` and other attributes pass through, so
+  a `role="status"` line can stay mounted while its text changes.
+
+### Deprecated
+
+- The class `ui-link__hint` of `Link`: use `ui-visually-hidden`, the class of the
+  `VisuallyHidden` that is now around the text. The old class stays on the text for
+  now and no longer hides anything by itself.
+
+### Changed
+
+- Telemetry has a server address: with a yes, the daily totals go to
+  `https://crew-ui-telemetry.lsvt-labs.workers.dev`, also for what was logged since
+  that yes. Without a yes, in CI and with `DO_NOT_TRACK=1` nothing is sent.
+- Telemetry of a git worktree now goes to `.crew-ui/telemetry/` in the main
+  checkout, or in the repo's own folder when it is bare, so a repo and all its
+  worktrees have one log and one sharing choice. Logs and choices already in a
+  worktree stay there and are not read. A submodule is still a repo of its own,
+  and `CREW_UI_TELEMETRY_DIR` still names another folder; a relative value now
+  starts at the main checkout. A violation that lint finds in several worktrees
+  counts once in each. Worktrees of a repo made with `git init --separate-git-dir`
+  share a log in its git folder, apart from the main checkout.
+- `crew-ui telemetry on` asks for more, so a yes from before this version does not
+  count until you give it again; `crew-ui telemetry status` says so. A yes covers
+  the whole repo with its worktrees and lets totals leave by themselves, today's
+  included. It counts from the moment you give it, or from after the newest line in
+  the log when a clock change made that later; `status` shows the time.
+- In a folder that `CREW_UI_TELEMETRY_DIR` names, each repo has a yes, a token and
+  days of its own, in `crew-ui-sharing/repos/`. `crew-ui telemetry on`, `off`,
+  `status` and `send` are about the repo you run them in, with its worktrees; outside
+  a project `on` and `off` exit 1. With a yes, the totals of that repo leave by
+  themselves, as from its own folder, and no line of another repo goes along. An
+  earlier yes for the whole folder no longer counts, and `status` says so: run
+  `crew-ui telemetry on` in each repo that should share. The old token and days stay
+  there, unused. A yes holds for the paths of the repo and the folder, so a copy of
+  either sends nothing until it has a yes of its own.
+- `crew-ui telemetry on` needs a terminal when `CREW_UI_TELEMETRY_DIR` names a folder
+  that is not the repo's own, because a script or an agent can have the variable set
+  for its log alone. Without a terminal it saves nothing and exits 1. `off`, `status`
+  and `send` need none.
+- `crew-ui telemetry on`, `off` and `status` say that the choice is only for the
+  telemetry folder they name. A repo that also logs to another folder has a choice
+  of its own there, and `off` does not change it. What is sent has not changed.
+- A yes for a repo holds only where the repo was when you gave it. A repo that is
+  moved or copied sends nothing until you run `crew-ui telemetry on` there, and
+  `status` says so. It then gets a token of its own and starts clean, so a copy
+  never replaces the days of the original. One checkout at two paths, as on your
+  machine and in a dev container, keeps only the last yes: one given at either path
+  ends the one at the other.
+- What is logged in CI or with `DO_NOT_TRACK=1` is marked `isLocalOnly` in the log
+  and is never sent, also not by a later run or by `crew-ui telemetry send`.
+  `dailyTelemetryTotals` still counts it on your machine.
+- With such a yes, a line that lint or a hook logs starts one
+  short process of its own, which sends the totals about ten seconds later: once
+  for a whole burst, never two at a time, and never from CI or with
+  `DO_NOT_TRACK=1`. It ends within 90 seconds and prints nothing. After a failure
+  the next activity tries again, at the earliest after five minutes. Lint and the
+  hooks never wait for it. It also starts for a line that `appendTelemetry` of
+  `setup/telemetry` writes to a folder named with `dir`, when the repo has a yes
+  for that folder.
+- `crew-ui telemetry send`: also uploads today, and the day of your yes from that
+  moment on. Today is sent again when its totals changed, and one last time after
+  it ended. A finished day is never counted again, and a day counted under an
+  earlier yes, or by 0.9.3, is not sent. It waits up to half a minute for another
+  run that is sending.
+- Every telemetry line has a new `root` field, the path of the repo its file is in.
+  It stays on your machine. Lines without it, as written up to 0.9.3, are still
+  counted by `dailyTelemetryTotals`, but never sent: they belong to no repo.
+- `setup/telemetry`: `telemetryPlaceOf` gives the folder that lines about a file go
+  to, the repo they name, and whether that is the repo's own folder.
+- `setup/telemetry-totals`: `dailyTelemetryTotals` takes `since`,
+  `isTodayIncluded`, `lines` and `rules`. `telemetryLinesIn` reads the lines it
+  counts and `telemetryRulesIn` the rules. Without them the totals are as before.
+- `Menu`: the panel has a soft neutral shadow by default, stronger on a dark
+  surface; `--ui-menu-shadow: none` removes it. The focused or hovered item has a
+  stronger fill, `--ui-line` in place of `--ui-surface-2`.
+
+### Fixed
+
+- `Menu` with every item off shows a focus ring on its panel once a key is
+  used, to open it or after a click.
+- `crew-ui telemetry send`: a day the server refuses for good is not sent again on
+  every run.
+- `crew-ui telemetry send`: a day more than 366 days old by your machine's clock is
+  held back, since the server takes none older than 365 days. A long backlog of such
+  days no longer uses up the upload limit before newer days go. They stay on your
+  machine, are counted in one line, and do not make the command exit 1.
+- `ds_check`: for TSX that imports a stylesheet other than the package's own, which
+  it does not see, `collapsible/one-left-edge` is now under `notChecked`, no longer
+  under `checked`, with or without stylelint. That holds for a relative path and an
+  alias, for `.css` and a preprocessor file such as `.scss`, and with a query such as
+  `?inline`. A hit of that rule is then left out.
+  The hint for a missing ESLint no longer asks for stylelint, which TSX does not need.
+- `Progress` prints its percent in US English on every machine, as `formatPercent`
+  does, where it followed the browser's language. `Table` prints a number that
+  rounds to zero from below as `0`, not `-0`.
+- `dailyTelemetryTotals`, and so what is sent with a yes, also counts lint and
+  agent-error lines that were moved to `archive/<YYYY-MM-DD>/` in the telemetry
+  folder, as `lint-ui-hits.jsonl.gz` and `lint-agent-errors.jsonl.gz`. Such a day
+  no longer reads as one without violations. A folder without an archive counts as
+  before, and a day that was sent is not sent again.
+- `Table` inside a `Card`: column headers and column group headers wrap between words
+  only, no longer in the middle of a word when their figures are short. A column is at
+  least as wide as the longest word of its header, so a table with long header words on
+  a narrow screen can now scroll sideways in its own region where it fitted before.
+- Storybook: on a phone, the bar in the Anatomy of the `Meter` docs page stays
+  inside its frame.
+- `crew-ui init rules-hook` and `init lint-hook`: a hook with `$(…)` or backticks
+  inside the quoted script path is shown and left alone. A second run or `--remove`
+  took the command inside it out along with the path.
+- `crew-ui init rules-hook` and `init lint-hook`: a hook that goes into the package
+  folder and then runs the script from there is recognised, so no second entry is
+  added beside it.
+- `crew-ui init rules-hook`, `init lint-hook` and `init stylelint`: a file with a
+  number such as `1.0`, `1e3` or `-0`, or with number-like keys out of order, is no
+  longer refused. A key that is there twice and a number too long to keep exactly
+  still are.
+- `crew-ui init rules-hook --remove` and `init lint-hook --remove`: when your own
+  form of the hook stands beside the entry `crew-ui` added, the message says to run
+  the command again after you took yours out.
+- `ds_check`, the docs MCP server and `crew-ui init stylelint`: the `pnpm add` line
+  they print for a missing package works at the root of a pnpm workspace too, where
+  pnpm can refuse the command without `-w`. `ds_check` does not know the folder, so
+  it names both forms.
 
 ## [0.9.3] — 2026-12-28
 
@@ -96,6 +296,11 @@ hand. Telemetry stays on your machine: nothing is uploaded.
   `.crew-ui/telemetry/`. So does a file whose app installs 0.8.0 or older without
   `stylelint`. Add its settings entry by hand; the docs page "Docs MCP server"
   has it.
+
+### Fixed
+
+- The slowest of the package's own telemetry tests no longer times out on a busy
+  machine.
 
 ## [0.9.0] — 2026-12-26
 
@@ -219,8 +424,9 @@ panel can need an update. Telemetry stays on your machine: nothing is uploaded.
   disabled one has a hint that says why it is off.
 - The rules of `Table` say that a click focuses the first revealed row header
   too; they said only a script could.
-- The package's own telemetry tests pass in any order, and the slowest one no
-  longer times out on a busy machine.
+- The package's own telemetry tests pass in any order.
+- The package's own test runs remove the temp folders they make, also when a
+  run is killed. Nothing changes for an app that installs the package.
 - `crew-ui init` keeps a `--root` that stands before `mcp` in your `.mcp.json`
   entry, and keeps the line ending most lines of a file have. A `CLAUDE.md` that
   is a folder, a link to itself, or a link into a folder that is not there, stops
@@ -273,11 +479,6 @@ an upgrade what your theme misses. `plain` and `dune` are unchanged.
 - The npm page shows what is new in the newest version and links to all releases,
   instead of the whole changelog. `CHANGELOG.md` in the package still has every
   version.
-
-### Fixed
-
-- The package's own test runs remove the temp folders they make, also when a
-  run is killed. Nothing changes for an app that installs the package.
 
 ## [0.7.0] — 2026-12-23
 

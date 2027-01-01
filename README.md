@@ -16,6 +16,9 @@ list them:
 pnpm add --save-exact @lsvt/ui@<version>
 ```
 
+At the root of a pnpm workspace, add `-w`: pnpm can refuse the command there
+without it.
+
 React 19 and React DOM 19 are peer dependencies.
 
 ## Docs for coding agents
@@ -36,6 +39,28 @@ only when it has `stylelint`. All three are optional peer dependencies.
 For Claude Code, `pnpm exec crew-ui init rules-hook` also adds a hook that gives
 the agent the rules of the components a file imports. It shows the change to
 `.claude/settings.json` and asks first; `--remove` takes it out again.
+
+## Telemetry
+
+The lint plugins and the hooks log which rules an agent was shown and which
+violations they found, in `.crew-ui/telemetry/` in your checkout;
+`CREW_UI_TELEMETRY=0` stops that. Nothing is sent unless you run
+`pnpm exec crew-ui telemetry on`. Totals per day and rule then go to
+`https://crew-ui-telemetry.lsvt-labs.workers.dev` by themselves, seconds after
+new activity, without paths or code. `crew-ui telemetry status` lists every field.
+
+`crew-ui telemetry off` stops the sending for this repo from one folder, the one
+that `off` and `status` name. `DO_NOT_TRACK=1` stops it from every folder, for
+what runs with that variable set.
+
+`CREW_UI_TELEMETRY_DIR` names another folder for the log, which several repos can
+share. Each repo there needs a yes of its own: run `crew-ui telemetry on` in it, in
+a terminal. Only the lines of that repo are then sent, as a project of its own.
+
+A repo can log to two folders, for instance when only a hook sets the variable. It
+then has a choice in each, and `off` in one leaves a yes in the other. To stop both,
+run `crew-ui telemetry off` once with `CREW_UI_TELEMETRY_DIR` set to the folder the
+hook uses and once without it.
 
 ## Use
 
